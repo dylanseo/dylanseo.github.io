@@ -268,9 +268,10 @@ dialog::backdrop{background:rgba(5,10,22,.8)}
 .pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:16px}
 .pages img{flex:none;width:min(620px,86vw);scroll-snap-align:center;border-radius:3px;background:#fff}
 dialog.fit{width:min(1500px,98vw)}
-dialog.fit .pages{justify-content:center}
-dialog.fit .pages img{width:auto;max-width:calc(50% - 8px);max-height:calc(94vh - 100px);flex:0 1 auto}
-dialog.fit #prev,dialog.fit #next{display:none}
+dialog.fit .pages{justify-content:safe center}
+dialog.fit .pages img{width:auto;max-width:calc(50% - 8px);max-height:calc(94vh - 100px);flex:0 0 auto;scroll-snap-align:start}
+#dl[hidden]{display:none}
+dialog.fit.few #prev,dialog.fit.few #next{display:none}
 @media(max-width:800px){dialog.fit .pages{justify-content:flex-start}dialog.fit .pages img{max-width:none;max-height:none;width:86vw;flex:none}dialog.fit #prev,dialog.fit #next{display:inline-flex}}
 </style>
 <dialog id="reader"><div class="dh"><b id="rt"></b><button class="btn" id="prev" aria-label="Previous page">‹</button><button class="btn" id="next" aria-label="Next page">›</button><a class="btn" id="dl" hidden>PDF</a><button class="btn" id="close">Close</button></div><div class="pages" id="pages"></div></dialog>
@@ -301,12 +302,14 @@ const pz=[
 ];
 document.getElementById('prizes').innerHTML=pz.map(p=>`<div class="prize"><span class="y">${p.y}</span><span class="r">${p.r}</span><span class="mute">${p.n}</span></div>`).join('');
 
-const docs={cvuk:{t:'UK CV',p:['cvuk-1','cvuk-2'],dl:'Dongwon Seo CV UK.pdf',fit:1},tw:{t:'Cross-strait relations: Korea\'s response',p:['tw-52','tw-53','tw-54','tw-55','tw-56']},iv:{t:'Interview: Mr Jae-uk Kim',p:['iv-72','iv-73']}};
+const docs={cvuk:{t:'UK CV',p:['cvuk-1','cvuk-2'],dl:'Dongwon Seo CV UK.pdf',fit:1},tw:{t:'Cross-strait relations: Korea\'s response',p:['tw-52','tw-53','tw-54','tw-55','tw-56'],fit:1},iv:{t:'Interview: Mr Jae-uk Kim',p:['iv-72','iv-73'],fit:1}};
 const dlg=document.getElementById('reader'),pg=document.getElementById('pages');
 const dlk=document.getElementById('dl');
-const open=k=>{const d=docs[k];document.getElementById('rt').textContent=d.t;if(d.dl){dlk.href=d.dl;dlk.hidden=false}else{dlk.hidden=true}dlg.classList.toggle('fit',!!d.fit);pg.innerHTML=d.p.map((f,i)=>`<img src="img/${f}.jpg" alt="Page ${i+1}" loading="lazy">`).join('');dlg.showModal();pg.scrollLeft=0};
+const open=k=>{const d=docs[k];document.getElementById('rt').textContent=d.t;if(d.dl){dlk.href=d.dl;dlk.hidden=false}else{dlk.hidden=true}dlg.classList.toggle('fit',!!d.fit);dlg.classList.toggle('few',d.p.length<=2);pg.innerHTML=d.p.map((f,i)=>`<img src="img/${f}.jpg" alt="Page ${i+1}" loading="lazy">`).join('');dlg.showModal();pg.scrollLeft=0};
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.open)));
-const step=d=>pg.scrollBy({left:d*pg.clientWidth*.8,behavior:'smooth'});
+const step=d=>{if(!dlg.classList.contains('fit')){pg.scrollBy({left:d*pg.clientWidth*.8,behavior:'smooth'});return}
+const im=[...pg.children];let i=0,b=1e9;im.forEach((x,k)=>{const v=Math.abs(x.offsetLeft-pg.offsetLeft-pg.scrollLeft-16);if(v<b){b=v;i=k}});
+const t=im[Math.max(0,Math.min(im.length-1,i+2*d))];pg.scrollTo({left:t.offsetLeft-pg.offsetLeft-16,behavior:'smooth'})};
 document.getElementById('prev').onclick=()=>step(-1);
 document.getElementById('next').onclick=()=>step(1);
 document.getElementById('close').onclick=()=>dlg.close();
