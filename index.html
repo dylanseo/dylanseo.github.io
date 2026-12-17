@@ -43,11 +43,12 @@ nav .links a{text-decoration:none;color:var(--mute);white-space:nowrap}
 nav .links a:hover{color:var(--ink)}
 nav .lang{min-height:40px;padding:0 16px}
 @media(max-width:720px){nav .links{display:none}}
+@media(max-width:560px){nav .wrap{gap:8px}nav .btn{padding:0 12px;font-size:14px}nav .me{font-size:0;gap:0}}
 </style>
 <nav><div class="wrap">
 <a class="me" href="#top"><img src="img/head.jpg" alt="">Dylan Seo</a>
 <div class="links"><a href="#about">About</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#awards">Awards</a><a href="#contact">Contact</a></div>
-<a class="btn solid" href="#contact" style="min-height:40px">Get in touch</a><a class="btn lang" href="ko/" lang="ko" hreflang="ko">한국어</a>
+<a class="btn solid" href="#contact" style="min-height:40px">Get in touch</a><button class="btn lang" type="button" data-open="cvuk">CV</button><a class="btn lang" href="ko/" lang="ko" hreflang="ko">한국어</a>
 </div></nav>
 
 <style>
